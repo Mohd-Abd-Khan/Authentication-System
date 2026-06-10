@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { Mail, Lock, User, Eye, EyeOff, LogIn, UserPlus } from "lucide-react";
+import { getFriendlyErrorMessage } from "../api";
 
 export const AuthForm = ({ onRegisterSuccess, showToast }) => {
   const [isLogin, setIsLogin] = useState(true);
@@ -57,21 +58,7 @@ export const AuthForm = ({ onRegisterSuccess, showToast }) => {
         }
       }
     } catch (error) {
-      console.error("Auth request error details:", error);
-      let errorMessage = "An error occurred. Please try again.";
-      
-      if (!error.response) {
-        // No response was received (e.g., backend server is offline or CORS blocked)
-        errorMessage = "Network Error: Cannot connect to the server. Make sure your backend server is running on port 8000.";
-      } else if (error.response.data && typeof error.response.data === "string") {
-        // Server crashed and returned HTML instead of structured JSON
-        errorMessage = `Server Error (${error.response.status}): The server returned an invalid response page.`;
-      } else if (error.response.data?.message) {
-        errorMessage = error.response.data.message;
-      } else if (error.response.data?.errors?.[0]?.message) {
-        errorMessage = error.response.data.errors[0].message;
-      }
-      
+      const errorMessage = getFriendlyErrorMessage(error);
       showToast(errorMessage, "error");
     } finally {
       setLoading(false);

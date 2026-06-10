@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
 import { KeyRound, ArrowLeft, CheckCircle } from "lucide-react";
+import { getFriendlyErrorMessage } from "../api";
 
 export const VerifyOtp = ({ email, onVerifySuccess, onBack, showToast }) => {
   const [otp, setOtp] = useState(new Array(6).fill(""));
@@ -111,11 +112,7 @@ export const VerifyOtp = ({ email, onVerifySuccess, onBack, showToast }) => {
       localStorage.setItem(`otp_expiry_${email}`, newExpiry.toString());
       setTimerKey((prev) => prev + 1);
     } catch (error) {
-      console.error("Resend OTP request error:", error);
-      let errorMessage = "Failed to resend OTP. Please try again.";
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
+      const errorMessage = getFriendlyErrorMessage(error);
       showToast(errorMessage, "error");
     } finally {
       setResending(false);
@@ -150,17 +147,7 @@ export const VerifyOtp = ({ email, onVerifySuccess, onBack, showToast }) => {
         onVerifySuccess();
       }
     } catch (error) {
-      console.error("OTP verification request error details:", error);
-      let errorMessage = "Invalid or expired OTP. Please try again.";
-      
-      if (!error.response) {
-        errorMessage = "Network Error: Cannot connect to the server. Make sure your backend server is running on port 8000.";
-      } else if (error.response.data && typeof error.response.data === "string") {
-        errorMessage = `Server Error (${error.response.status}): The server returned an invalid response page.`;
-      } else if (error.response.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-      
+      const errorMessage = getFriendlyErrorMessage(error);
       showToast(errorMessage, "error");
     } finally {
       setLoading(false);

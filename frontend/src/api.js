@@ -10,8 +10,10 @@ export const getAccessToken = () => {
   return accessToken;
 };
 
+const baseURL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/auth";
+
 const api = axios.create({
-  baseURL: "http://localhost:8000/api/auth",
+  baseURL,
   withCredentials: true, // Crucial to send and receive HttpOnly cookies
 });
 
@@ -43,7 +45,7 @@ api.interceptors.response.use(
 
       try {
         // Request a new access token
-        const response = await axios.get("http://localhost:8000/api/auth/refresh-token", {
+        const response = await axios.get(`${baseURL}/refresh-token`, {
           withCredentials: true,
         });
 
@@ -64,5 +66,40 @@ api.interceptors.response.use(
     return Promise.reject(error);
   }
 );
+
+export const getFriendlyErrorMessage = (error) => {
+  console.error("API Error encountered:", {
+    message: error.message,
+    code: error.code,
+    status: error.response?.status,
+    url: error.config?.url,
+    data: error.response?.data
+  });
+
+  if (!error.response) {
+    return "Connection Failed: The backend server appears to be offline or unreachable. Please verify that your API server is running on port 8000 and that CORS is configured correctly.";
+  }
+
+  const { status, data } = error.response;
+
+  if (status === 404) {
+    return `API Endpoint Not Found (404): The requested URL was not found on the server.`;
+  }
+
+  if (status === 403) {
+    return "Access Denied (403): You do not have permission to perform this action.";
+  }
+
+  if (status >= 500) {
+    return `Internal Server Error (${status}): The server encountered an error. Please contact the administrator.`;
+  }
+
+  if (data && typeof data === "object") {
+    if (data.message) return data.message;
+    if (data.errors?.[0]?.message) return data.errors[0].message;
+  }
+
+  return `Request Failed (${status}): ${error.message}`;
+};
 
 export default api;

@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
-import { User, Mail, ShieldAlert, ShieldCheck, Laptop, RefreshCw, LogOut, Trash2 } from "lucide-react";
+import { User, Mail, ShieldCheck, Laptop, RefreshCw, LogOut, Trash2 } from "lucide-react";
+import { getFriendlyErrorMessage } from "../api";
 
 export const Dashboard = ({ showToast }) => {
   const { user, logout, logoutAll, refreshAccessToken } = useAuth();
@@ -12,7 +13,8 @@ export const Dashboard = ({ showToast }) => {
       await refreshAccessToken();
       showToast("Access token rotated successfully (Refresh Token Rotation)!", "success");
     } catch (err) {
-      showToast("Token refresh failed. Your session might have expired.", "error");
+      const errorMessage = getFriendlyErrorMessage(err);
+      showToast(errorMessage, "error");
     } finally {
       setRefreshing(false);
     }
@@ -23,7 +25,8 @@ export const Dashboard = ({ showToast }) => {
       await logout();
       showToast("Logged out of this device.", "success");
     } catch (err) {
-      showToast("Logout failed.", "error");
+      const errorMessage = getFriendlyErrorMessage(err);
+      showToast(errorMessage, "error");
     }
   };
 
@@ -33,7 +36,8 @@ export const Dashboard = ({ showToast }) => {
         await logoutAll();
         showToast("Logged out of all devices successfully.", "success");
       } catch (err) {
-        showToast("Global logout failed.", "error");
+        const errorMessage = getFriendlyErrorMessage(err);
+        showToast(errorMessage, "error");
       }
     }
   };
