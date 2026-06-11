@@ -195,7 +195,7 @@ const AppContent = () => {
 
           <div className="footer-section">
             <h4>Developer</h4>
-            <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--text-primary)" }}>Mohd Abd</div>
+            <div style={{ fontSize: "14px", fontWeight: "600", color: "var(--text-primary)" }}>Mohd Abdullah Khan</div>
             <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "4px" }}>Full Stack Developer</div>
           </div>
 
@@ -222,8 +222,8 @@ const AppContent = () => {
         </div>
 
         <div className="footer-bottom">
-          <div>© {new Date().getFullYear()} Mohd Abd</div>
-          <div style={{ color: "var(--text-secondary)", opacity: 0.8, fontSize: "11px" }}>Designed and Developed by Mohd Abd</div>
+          <div>© {new Date().getFullYear()} -Mohd Abdullah Khan</div>
+          <div style={{ color: "var(--text-secondary)", opacity: 0.8, fontSize: "11px" }}>Designed and Developed by MAK</div>
         </div>
       </footer>
 
